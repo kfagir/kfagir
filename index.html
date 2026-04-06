@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HabitFlow - ADHD-Friendly Habit Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x2714;</text></svg>">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <h1 class="logo">HabitFlow</h1>
+        <span class="tagline">Small steps, big wins</span>
+      </div>
+      <div class="header-right">
+        <button id="focus-mode-btn" class="icon-btn" title="Focus Mode - Hide everything except today's habits">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        </button>
+        <button id="theme-toggle" class="icon-btn" title="Toggle dark mode">
+          <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Daily motivation banner -->
+    <div id="motivation-banner" class="motivation-banner">
+      <span id="motivation-text"></span>
+      <button id="dismiss-motivation" class="dismiss-btn" title="Dismiss">&times;</button>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="stats-bar" id="stats-bar">
+      <div class="stat-card">
+        <div class="stat-number" id="stat-today">0</div>
+        <div class="stat-label">Done today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-streak">0</div>
+        <div class="stat-label">Best streak</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-total">0</div>
+        <div class="stat-label">Total check-ins</div>
+      </div>
+      <div class="stat-card progress-card">
+        <div class="stat-number" id="stat-percent">0%</div>
+        <div class="stat-label">Today's progress</div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Habit list -->
+    <main class="main-content">
+      <div class="section-header">
+        <h2>Today's Habits</h2>
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all">All</button>
+          <button class="filter-tab" data-filter="build">Build</button>
+          <button class="filter-tab" data-filter="break">Break</button>
+        </div>
+      </div>
+
+      <div id="habit-list" class="habit-list">
+        <!-- Habits render here -->
+      </div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-icon">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <p>No habits yet. Add your first one below!</p>
+        <p class="empty-hint">Start small - even "drink a glass of water" counts.</p>
+      </div>
+
+      <!-- Add habit form -->
+      <div class="add-habit-section">
+        <button id="add-habit-toggle" class="add-habit-toggle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add a habit
+        </button>
+
+        <form id="add-habit-form" class="add-habit-form hidden">
+          <div class="form-row">
+            <input type="text" id="habit-name" placeholder="e.g., Drink water, Read 1 page, No social media before noon" required maxlength="80" autocomplete="off">
+          </div>
+          <div class="form-row form-options">
+            <div class="habit-type-selector">
+              <button type="button" class="type-btn active" data-type="build">
+                <span class="type-icon">+</span> Build
+              </button>
+              <button type="button" class="type-btn" data-type="break">
+                <span class="type-icon">&minus;</span> Break
+              </button>
+            </div>
+            <div class="habit-frequency-selector">
+              <select id="habit-frequency">
+                <option value="daily">Daily</option>
+                <option value="weekdays">Weekdays</option>
+                <option value="weekends">Weekends</option>
+                <option value="3x-week">3x / week</option>
+              </select>
+            </div>
+            <div class="micro-habit-toggle">
+              <label class="toggle-label" title="Micro-habits are tiny 1-2 minute versions. Great for ADHD - just get started!">
+                <input type="checkbox" id="habit-micro">
+                <span class="toggle-text">Micro-habit</span>
+                <span class="micro-hint">?</span>
+              </label>
+            </div>
+          </div>
+          <div class="form-row form-actions">
+            <button type="submit" class="btn btn-primary">Add Habit</button>
+            <button type="button" id="cancel-add" class="btn btn-ghost">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <!-- Weekly view -->
+    <section class="weekly-section" id="weekly-section">
+      <h2>This Week</h2>
+      <div id="weekly-grid" class="weekly-grid">
+        <!-- Generated by JS -->
+      </div>
+    </section>
+
+    <!-- Confetti canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Micro-habit tooltip -->
+    <div id="micro-tooltip" class="micro-tooltip hidden">
+      <strong>Micro-habits</strong> are the ADHD secret weapon.<br>
+      Instead of "Exercise for 30 min", try "Put on gym shoes".<br>
+      The hardest part is starting - make starting effortless.
+      <button class="tooltip-close" id="close-tooltip">&times;</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

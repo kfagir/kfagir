@@ -1,0 +1,972 @@
+/* ============================================
+   HabitFlow - ADHD-Friendly Habit Tracker
+   Design principles:
+   - High contrast, clear visual hierarchy
+   - Generous spacing (reduces cognitive load)
+   - Satisfying animations (dopamine hits)
+   - Minimal decisions required
+   ============================================ */
+
+/* --- CSS Variables / Theming --- */
+:root {
+  --bg: #fafafa;
+  --bg-card: #ffffff;
+  --bg-hover: #f0f0f0;
+  --text: #1a1a2e;
+  --text-secondary: #555;
+  --text-muted: #999;
+  --border: #e0e0e0;
+  --accent: #6c5ce7;
+  --accent-light: #a29bfe;
+  --accent-glow: rgba(108, 92, 231, 0.15);
+  --success: #00b894;
+  --success-light: #55efc4;
+  --success-glow: rgba(0, 184, 148, 0.15);
+  --danger: #e17055;
+  --danger-light: #fab1a0;
+  --danger-glow: rgba(225, 112, 85, 0.15);
+  --warning: #fdcb6e;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --transition: 0.2s ease;
+}
+
+[data-theme="dark"] {
+  --bg: #1a1a2e;
+  --bg-card: #242442;
+  --bg-hover: #2d2d52;
+  --text: #eee;
+  --text-secondary: #aaa;
+  --text-muted: #666;
+  --border: #3a3a5c;
+  --accent: #a29bfe;
+  --accent-light: #6c5ce7;
+  --accent-glow: rgba(162, 155, 254, 0.2);
+  --success: #55efc4;
+  --success-light: #00b894;
+  --success-glow: rgba(85, 239, 196, 0.2);
+  --danger: #fab1a0;
+  --danger-light: #e17055;
+  --danger-glow: rgba(250, 177, 160, 0.2);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.2);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.3);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.4);
+}
+
+/* --- Reset & Base --- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  transition: background var(--transition), color var(--transition);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+#app {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 16px 20px 60px;
+}
+
+/* --- Header --- */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0 20px;
+}
+
+.header-left {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.logo {
+  font-size: 1.6rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--success));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.tagline {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.header-right {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-btn:hover {
+  background: var(--bg-hover);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.icon-btn.active {
+  background: var(--accent-glow);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Theme toggle icon visibility */
+[data-theme="light"] .moon-icon { display: none; }
+[data-theme="dark"] .sun-icon { display: none; }
+
+/* --- Motivation Banner --- */
+.motivation-banner {
+  background: linear-gradient(135deg, var(--accent-glow), var(--success-glow));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.95rem;
+  color: var(--text);
+  animation: slideDown 0.4s ease;
+}
+
+.motivation-banner.hidden {
+  display: none;
+}
+
+.dismiss-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.3rem;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+.dismiss-btn:hover {
+  color: var(--text);
+}
+
+/* --- Stats Bar --- */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 12px;
+  text-align: center;
+  transition: all var(--transition);
+}
+
+.stat-card:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-number {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1.2;
+}
+
+.stat-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+
+.progress-card {
+  position: relative;
+}
+
+.progress-bar-bg {
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--success));
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --- Section Header --- */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.section-header h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.filter-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+}
+
+.filter-tab {
+  background: none;
+  border: none;
+  padding: 5px 14px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 6px;
+  font-weight: 500;
+  transition: all var(--transition);
+}
+
+.filter-tab:hover {
+  color: var(--text);
+}
+
+.filter-tab.active {
+  background: var(--accent);
+  color: white;
+}
+
+/* --- Habit List --- */
+.habit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+/* --- Habit Card --- */
+.habit-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: all var(--transition);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  animation: fadeInUp 0.3s ease;
+}
+
+.habit-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.habit-card.completed {
+  border-color: var(--success);
+  background: var(--success-glow);
+}
+
+.habit-card.completed .habit-name {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
+.habit-card.break-habit {
+  border-left: 3px solid var(--danger);
+}
+
+.habit-card.build-habit {
+  border-left: 3px solid var(--success);
+}
+
+.habit-card.completed.break-habit {
+  border-color: var(--success);
+  border-left-color: var(--success);
+}
+
+/* Completion checkbox */
+.habit-check {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all var(--transition);
+  background: var(--bg);
+}
+
+.habit-card:hover .habit-check {
+  border-color: var(--accent);
+}
+
+.habit-card.completed .habit-check {
+  background: var(--success);
+  border-color: var(--success);
+  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.habit-check svg {
+  opacity: 0;
+  transform: scale(0);
+  transition: all 0.2s ease;
+}
+
+.habit-card.completed .habit-check svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Habit info */
+.habit-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.habit-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: all var(--transition);
+  word-break: break-word;
+}
+
+.habit-meta {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 3px;
+}
+
+.habit-tag {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.tag-build {
+  background: var(--success-glow);
+  color: var(--success);
+}
+
+.tag-break {
+  background: var(--danger-glow);
+  color: var(--danger);
+}
+
+.tag-micro {
+  background: var(--accent-glow);
+  color: var(--accent);
+  font-size: 0.68rem;
+}
+
+.habit-streak {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.streak-fire {
+  color: #e17055;
+  font-size: 0.85rem;
+}
+
+.streak-count.high {
+  color: var(--success);
+  font-weight: 700;
+}
+
+/* Habit actions */
+.habit-actions {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.habit-card:hover .habit-actions {
+  opacity: 1;
+}
+
+.habit-action-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  transition: all var(--transition);
+  display: flex;
+  align-items: center;
+}
+
+.habit-action-btn:hover {
+  background: var(--bg-hover);
+  color: var(--danger);
+}
+
+/* --- Nudge / Micro-habit prompt --- */
+.nudge-bar {
+  background: var(--accent-glow);
+  border-top: 1px solid var(--border);
+  padding: 8px 16px;
+  font-size: 0.82rem;
+  color: var(--accent);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: -14px -16px -14px -16px;
+  margin-top: 10px;
+  padding-left: 56px;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.nudge-bar button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.nudge-bar button:hover {
+  opacity: 0.85;
+}
+
+/* --- Empty State --- */
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--text-muted);
+}
+
+.empty-state.hidden {
+  display: none;
+}
+
+.empty-icon {
+  margin-bottom: 16px;
+}
+
+.empty-state p {
+  font-size: 1rem;
+  margin-bottom: 6px;
+}
+
+.empty-hint {
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+/* --- Add Habit Section --- */
+.add-habit-section {
+  margin-top: 8px;
+}
+
+.add-habit-toggle {
+  width: 100%;
+  padding: 14px;
+  background: var(--bg-card);
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all var(--transition);
+}
+
+.add-habit-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-glow);
+}
+
+.add-habit-toggle.hidden {
+  display: none;
+}
+
+.add-habit-form {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  animation: fadeInUp 0.3s ease;
+}
+
+.add-habit-form.hidden {
+  display: none;
+}
+
+.form-row {
+  margin-bottom: 14px;
+}
+
+.form-row:last-child {
+  margin-bottom: 0;
+}
+
+.form-row input[type="text"] {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 1rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  transition: border-color var(--transition);
+  outline: none;
+}
+
+.form-row input[type="text"]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.form-row input[type="text"]::placeholder {
+  color: var(--text-muted);
+}
+
+.form-options {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Type selector */
+.habit-type-selector {
+  display: flex;
+  gap: 4px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  border: 1px solid var(--border);
+}
+
+.type-btn {
+  padding: 6px 14px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: all var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.type-btn.active[data-type="build"] {
+  background: var(--success);
+  color: white;
+}
+
+.type-btn.active[data-type="break"] {
+  background: var(--danger);
+  color: white;
+}
+
+.type-icon {
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+/* Frequency selector */
+.habit-frequency-selector select {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.85rem;
+  cursor: pointer;
+  outline: none;
+}
+
+.habit-frequency-selector select:focus {
+  border-color: var(--accent);
+}
+
+/* Micro-habit toggle */
+.micro-habit-toggle {
+  display: flex;
+  align-items: center;
+}
+
+.toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.toggle-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.micro-hint {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent-glow);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: help;
+}
+
+/* Form actions */
+.form-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+  box-shadow: var(--shadow-md);
+}
+
+.btn-ghost {
+  background: none;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+/* --- Weekly Section --- */
+.weekly-section {
+  margin-top: 32px;
+}
+
+.weekly-section h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.weekly-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.weekly-row {
+  display: grid;
+  grid-template-columns: 120px repeat(7, 1fr);
+  gap: 6px;
+  align-items: center;
+}
+
+.weekly-habit-name {
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+}
+
+.weekly-day-header {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: center;
+  padding-bottom: 4px;
+}
+
+.weekly-cell {
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 36px;
+  margin: 0 auto;
+  border-radius: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  transition: all var(--transition);
+}
+
+.weekly-cell.done {
+  background: var(--success);
+  border-color: var(--success);
+  box-shadow: 0 0 8px var(--success-glow);
+}
+
+.weekly-cell.today {
+  border-color: var(--accent);
+  border-width: 2px;
+}
+
+.weekly-cell.future {
+  opacity: 0.3;
+}
+
+/* --- Micro Tooltip --- */
+.micro-tooltip {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-card);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  max-width: 380px;
+  box-shadow: var(--shadow-lg);
+  z-index: 100;
+  animation: fadeInUp 0.3s ease;
+}
+
+.micro-tooltip.hidden {
+  display: none;
+}
+
+.tooltip-close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+/* --- Confetti Canvas --- */
+#confetti-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* --- Focus Mode --- */
+body.focus-mode .stats-bar,
+body.focus-mode .weekly-section,
+body.focus-mode .motivation-banner,
+body.focus-mode .tagline,
+body.focus-mode .filter-tabs,
+body.focus-mode .section-header h2 {
+  display: none !important;
+}
+
+body.focus-mode .habit-card {
+  font-size: 1.05rem;
+  padding: 18px 20px;
+}
+
+body.focus-mode .habit-name {
+  font-size: 1.1rem;
+}
+
+/* --- Reward popup --- */
+.reward-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--bg-card);
+  border: 2px solid var(--success);
+  border-radius: 20px;
+  padding: 32px 40px;
+  text-align: center;
+  z-index: 999;
+  box-shadow: var(--shadow-lg);
+  animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.reward-popup h3 {
+  font-size: 1.3rem;
+  margin-bottom: 8px;
+}
+
+.reward-popup p {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.reward-emoji {
+  font-size: 3rem;
+  margin-bottom: 12px;
+  animation: bounce 0.6s ease infinite alternate;
+}
+
+/* --- Animations --- */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.5); }
+  70% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-8px); }
+}
+
+@keyframes completePulse {
+  0% { box-shadow: 0 0 0 0 var(--success-glow); }
+  70% { box-shadow: 0 0 0 12px rgba(0,184,148,0); }
+  100% { box-shadow: 0 0 0 0 rgba(0,184,148,0); }
+}
+
+.habit-card.just-completed {
+  animation: completePulse 0.6s ease;
+}
+
+/* --- Responsive --- */
+@media (max-width: 600px) {
+  #app {
+    padding: 12px 14px 60px;
+  }
+
+  .header-left {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stats-bar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .form-options {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .weekly-row {
+    grid-template-columns: 80px repeat(7, 1fr);
+  }
+
+  .weekly-habit-name {
+    font-size: 0.72rem;
+  }
+
+  .habit-actions {
+    opacity: 1;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .motivation-banner {
+    font-size: 0.88rem;
+  }
+}
